@@ -11,7 +11,7 @@
   - Custom auth routes (`POST /api/auth/signup/student`, `POST /api/auth/signup/tutor`, `GET /api/auth/token`) are mounted first and apply `express.json()` only to signup paths.
   - Better Auth's `app.all("/api/auth/*splat", toNodeHandler(auth))` must stay before global `express.json()`; Express 5 requires the named wildcard (`*splat`, not `*`).
   - The Stripe webhook (`POST /api/payments/webhook`) uses `express.raw()` before global JSON parsing and verifies `stripe-signature` with `stripe.webhooks.constructEvent`; never handle an unverified body.
-  - All other routes are mounted under `/api` from `src/routes/index.ts`.
+  - Domain routes are aggregated under `/api` in `src/routes/index.ts`.
 - CORS allows only `CLIENT_URL` with credentials; change the env value for a different frontend origin, not the CORS config.
 
 ## Module pattern
@@ -19,7 +19,7 @@
 - Wrap async handlers in `asyncHandler`; throw `AppError` and let `src/middlewares/errorHandler.ts` shape responses. `NotImplementedError` is an intentional 501 for unwritten domain logic — replace it with real service work, never fake success or payment verification.
 - `req.auth` is set only by `verifyToken`; compose `verifyToken` before `verifyAdmin`/`verifyStudent`/`verifyTutor` because role gates do not verify tokens themselves. Admins pass the student/tutor gates by design.
 - MongoDB driver v7: `findOneAndUpdate` returns the document directly, not `{ value }`. Assume standalone MongoDB (no transactions); use idempotent upserts for multi-step writes.
-- Only the `users` module is implemented. `tuitions`, `applications`, and `payments` controllers/services are stubs that currently end in 501; the Stripe checkout helper is real, but the checkout endpoint is still unimplemented, and the webhook verifies signatures without persisting events yet.
+- Only the `users` domain module is implemented. `tuitions` and `applications` services always throw 501; `payments` has a real `createCheckoutSession` helper, but its checkout endpoint is 501 and its webhook verifies signatures without persisting events.
 
 ## Collections and auth boundary
 - Exactly four application collections: `users`, `tuitions`, `applications`, `payments` (`src/config/collections.ts`). Extend these documents instead of adding collections. Indexes are created in `src/config/db.ts` at connect; add new ones there.
