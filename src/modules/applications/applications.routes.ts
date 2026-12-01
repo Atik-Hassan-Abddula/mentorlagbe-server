@@ -1,19 +1,44 @@
+
 import { Router } from "express";
 import { validateBody } from "../../middlewares/validate.js";
+import { verifyStudent } from "../../middlewares/verifyStudent.js";
 import { verifyToken } from "../../middlewares/verifyToken.js";
 import { verifyTutor } from "../../middlewares/verifyTutor.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
+
 import {
   createApplication,
   createApplicationSchema,
   listApplications,
   updateApplicationStatus,
+  updateApplicationStatusSchema,
 } from "./applications.controller.js";
 
 const router = Router();
 
-router.post("/", verifyToken, verifyTutor, validateBody(createApplicationSchema), asyncHandler(createApplication));
-router.get("/", verifyToken, asyncHandler(listApplications));
-router.patch("/:id/status", verifyToken, asyncHandler(updateApplicationStatus));
+// Student: Apply for a tuition.
+router.post(
+  "/",
+  verifyToken,
+  verifyStudent,
+  validateBody(createApplicationSchema),
+  asyncHandler(createApplication),
+);
+
+// Student, Tutor, Admin: View applications based on their role.
+router.get(
+  "/",
+  verifyToken,
+  asyncHandler(listApplications),
+);
+
+// Tutor: Accept or reject an application.
+router.patch(
+  "/:id/status",
+  verifyToken,
+  verifyTutor,
+  validateBody(updateApplicationStatusSchema),
+  asyncHandler(updateApplicationStatus),
+);
 
 export default router;
