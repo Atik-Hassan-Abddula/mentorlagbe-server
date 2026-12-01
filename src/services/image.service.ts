@@ -1,4 +1,5 @@
 import { env } from "../config/env.js";
+import { AppError } from "../utils/AppError.js";
 
 const IMGBB_UPLOAD_URL = "https://api.imgbb.com/1/upload";
 
@@ -7,6 +8,14 @@ export async function uploadImageToImgBB(
   image: Blob,
   name = "mentorlagbe-image",
 ): Promise<{ url: string; deleteUrl: string }> {
+  if (!env.IMGBB_API_KEY) {
+    throw new AppError(
+      503,
+      "ImgBB is not configured",
+      "IMGBB_NOT_CONFIGURED",
+    );
+  }
+
   const form = new FormData();
   form.append("key", env.IMGBB_API_KEY);
   form.append("image", image, name);

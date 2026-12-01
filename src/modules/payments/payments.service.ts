@@ -1,4 +1,8 @@
-import { stripe, stripePrices } from "../../config/stripe.js";
+import {
+  requireStripe,
+  requireStripePrice,
+  type StripePrices,
+} from "../../config/stripe.js";
 import { NotImplementedError } from "../../utils/AppError.js";
 import { paymentsCollection } from "./payments.model.js";
 
@@ -9,13 +13,16 @@ export const paymentsService = {
    */
   async createCheckoutSession(input: {
     userId: string;
-    priceId: keyof typeof stripePrices;
+    priceId: keyof StripePrices;
     successUrl: string;
     cancelUrl: string;
   }) {
+    const stripe = requireStripe();
+    const price = requireStripePrice(input.priceId);
+
     return stripe.checkout.sessions.create({
       mode: "payment",
-      line_items: [{ price: stripePrices[input.priceId], quantity: 1 }],
+      line_items: [{ price, quantity: 1 }],
       success_url: input.successUrl,
       cancel_url: input.cancelUrl,
       metadata: { userId: input.userId },
