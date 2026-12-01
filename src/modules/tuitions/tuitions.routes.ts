@@ -12,6 +12,7 @@ import {
   createTuition,
   createTuitionSchema,
   getTuition,
+  listPendingTuitions,
   listTuitions,
   updateTuition,
   updateTuitionSchema,
@@ -21,6 +22,15 @@ const router = Router();
 
 // Public routes: Anyone can browse approved and active tuitions.
 router.get("/", asyncHandler(listTuitions));
+
+// Admin route: Get all pending tuition posts.
+router.get(
+  "/admin/pending",
+  verifyToken,
+  verifyAdmin,
+  asyncHandler(listPendingTuitions),
+);
+
 router.get("/:id", asyncHandler(getTuition));
 
 // Tutor routes: Only authenticated tutors can create and update tuitions.

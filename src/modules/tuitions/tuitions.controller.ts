@@ -32,6 +32,7 @@ export const approvalSchema = z.object({
   status: z.enum(["approved", "rejected"]),
 });
 
+// Create a new tuition post.
 export const createTuition: RequestHandler = async (req, res) => {
   const tuition = await tuitionsService.create(req.body, {
     userId: req.auth!.userId,
@@ -45,6 +46,7 @@ export const createTuition: RequestHandler = async (req, res) => {
   });
 };
 
+// Public tuition listing.
 export const listTuitions: RequestHandler = async (req, res) => {
   const tuitions = await tuitionsService.list({
     subject: req.query.subject as string | undefined,
@@ -61,6 +63,18 @@ export const listTuitions: RequestHandler = async (req, res) => {
   });
 };
 
+// Admin: List all pending tuition posts.
+export const listPendingTuitions: RequestHandler = async (_req, res) => {
+  const tuitions = await tuitionsService.listPending();
+
+  res.status(200).json({
+    success: true,
+    results: tuitions.length,
+    data: tuitions,
+  });
+};
+
+// Get one approved tuition post.
 export const getTuition: RequestHandler = async (req, res) => {
   const tuition = await tuitionsService.findById(
     getTuitionId(req.params),
@@ -72,6 +86,7 @@ export const getTuition: RequestHandler = async (req, res) => {
   });
 };
 
+// Update a tutor's own tuition post.
 export const updateTuition: RequestHandler = async (req, res) => {
   const tuition = await tuitionsService.update(
     getTuitionId(req.params),
@@ -86,6 +101,7 @@ export const updateTuition: RequestHandler = async (req, res) => {
   });
 };
 
+// Admin: Approve or reject a tuition post.
 export const approveTuition: RequestHandler = async (req, res) => {
   const tuition = await tuitionsService.setApprovalStatus(
     getTuitionId(req.params),

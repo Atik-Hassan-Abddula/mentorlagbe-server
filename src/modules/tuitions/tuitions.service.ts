@@ -30,6 +30,7 @@ interface TuitionListFilters {
 }
 
 export const tuitionsService = {
+  // Create a new tuition post by a tutor.
   async create(
     input: CreateTuitionInput,
     auth: { userId: string; email: string },
@@ -47,6 +48,7 @@ export const tuitionsService = {
 
     const plan = user.plan ?? "free";
 
+    // Free tutors can create a maximum of 2 tuition posts.
     if (plan === "free") {
       const existingCount = await tuitionsCollection().countDocuments({
         tutorId: userId,
@@ -80,6 +82,7 @@ export const tuitionsService = {
     return tuition;
   },
 
+  // List approved and active tuition posts for public users.
   async list(filters: TuitionListFilters = {}): Promise<TuitionDoc[]> {
     const query: Record<string, unknown> = {
       approvalStatus: "approved",
@@ -122,6 +125,18 @@ export const tuitionsService = {
       .toArray();
   },
 
+  // List pending tuition posts for admin review.
+  async listPending(): Promise<TuitionDoc[]> {
+    return tuitionsCollection()
+      .find({
+        approvalStatus: "pending",
+        isActive: true,
+      })
+      .sort({ createdAt: -1 })
+      .toArray();
+  },
+
+  // Find one approved and active tuition post.
   async findById(id: string): Promise<TuitionDoc> {
     if (!ObjectId.isValid(id)) {
       throw new AppError(400, "Invalid tuition ID", "INVALID_TUITION_ID");
@@ -140,6 +155,7 @@ export const tuitionsService = {
     return tuition;
   },
 
+  // Update a tutor's own tuition post.
   async update(
     id: string,
     input: Partial<CreateTuitionInput>,
@@ -178,6 +194,7 @@ export const tuitionsService = {
     return updated;
   },
 
+  // Approve or reject a tuition post by admin.
   async setApprovalStatus(
     id: string,
     status: "approved" | "rejected",
