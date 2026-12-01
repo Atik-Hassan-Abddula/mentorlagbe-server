@@ -1,20 +1,79 @@
+
 import type { RequestHandler } from "express";
 import { z } from "zod";
+import { AppError } from "../../utils/AppError.js";
 import { applicationsService } from "./applications.service.js";
+
+function getApplicationId(
+  params: Record<string, string | string[]>,
+): string {
+  const id = params.id;
+
+  if (typeof id !== "string" || !id) {
+    throw new AppError(
+      400,
+      "Invalid application ID",
+      "INVALID_APPLICATION_ID",
+    );
+  }
+
+  return id;
+}
 
 export const createApplicationSchema = z.object({
   tuitionId: z.string().min(1),
-  coverLetter: z.string().min(20),
+  studentPhone: z.string().min(7).max(20),
+  preferredSchedule: z.string().min(2).max(200),
+  studentNote: z.string().max(1000).optional(),
 });
 
-export const createApplication: RequestHandler = async (_req, _res) => {
-  await applicationsService.create({});
+export const updateApplicationStatusSchema = z.object({
+  status: z.enum(["accepted", "rejected"]),
+});
+
+// Student: Apply for a tuition.
+export const createApplication: RequestHandler = async (req, res) => {
+  const application = await applicationsService.create(
+    req.body,
+    {
+      userId: req.auth!.userId,
+      email: req.auth!.email,
+    },
+  );
+
+  res.status(201).json({
+    success: true,
+    message: "Application submitted successfully.",
+    data: application,
+  });
 };
 
-export const listApplications: RequestHandler = async (_req, _res) => {
-  await applicationsService.list({});
+// Student: View own applications.
+// Tutor: View applications for own tuition posts.
+export const listApplications: RequestHandler = async (req, res) => {
+  const applications = await applicationsService.list({
+    userId: req.auth!.userId,
+    role: req.auth!.role,
+  });
+
+  res.status(200).json({
+    success: true,
+    results: applications.length,
+    data: applications,
+  });
 };
 
-export const updateApplicationStatus: RequestHandler = async (_req, _res) => {
-  await applicationsService.setStatus("", "");
+// Tutor: Accept or reject an application.
+export const updateApplicationStatus: RequestHandler = async (req, res) => {
+  const application = await applicationsService.setStatus(
+    getApplicationId(req.params),
+    req.body.status,
+    { userId: req.auth!.userId },
+  );
+
+  res.status(200).json({
+    success: true,
+    message: `Application ${req.body.status} successfully.`,
+    data: application,
+  });
 };
