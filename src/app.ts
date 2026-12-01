@@ -1,3 +1,4 @@
+
 import { toNodeHandler } from "better-auth/node";
 import cors from "cors";
 import express from "express";
@@ -16,6 +17,7 @@ const app = express();
 
 app.disable("x-powered-by");
 app.use(helmet());
+
 app.use(
   cors({
     origin: env.CLIENT_URL,
@@ -23,6 +25,7 @@ app.use(
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   }),
 );
+
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -37,24 +40,25 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok", db: isDbConnected() ? "connected" : "connecting" });
 });
 
-// Custom endpoints under /api/auth parse JSON only on their own paths.
+// Custom authentication endpoints
 app.use("/api/auth", authRoutes);
 
-// Better Auth handles every other /api/auth/* route. Mount before express.json()
-// because its Node handler needs the untouched request stream. Express 5 uses
-// the named wildcard `*splat`; Express 4 would use `*`.
+// Better Auth handler
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
-// Stripe needs the exact raw bytes to verify the signature.
+// Stripe webhook needs raw request body
 app.post(
   "/api/payments/webhook",
   express.raw({ type: "application/json" }),
   asyncHandler(stripeWebhook),
 );
 
-app.use(express.json());
+// JSON body parser
+app.use(express.json({ limit: "1mb" }));
+
 app.use("/api", apiRouter);
 
 app.use(errorHandler);
 
 export default app;
+
