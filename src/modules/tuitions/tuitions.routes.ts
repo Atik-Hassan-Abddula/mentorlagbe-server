@@ -1,21 +1,52 @@
+
 import { Router } from "express";
 import { validateBody } from "../../middlewares/validate.js";
-import { verifyStudent } from "../../middlewares/verifyStudent.js";
+import { verifyAdmin } from "../../middlewares/verifyAdmin.js";
 import { verifyToken } from "../../middlewares/verifyToken.js";
+import { verifyTutor } from "../../middlewares/verifyTutor.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
+
 import {
+  approvalSchema,
+  approveTuition,
   createTuition,
   createTuitionSchema,
   getTuition,
   listTuitions,
   updateTuition,
+  updateTuitionSchema,
 } from "./tuitions.controller.js";
 
 const router = Router();
 
-router.post("/", verifyToken, verifyStudent, validateBody(createTuitionSchema), asyncHandler(createTuition));
-router.get("/", verifyToken, asyncHandler(listTuitions));
-router.get("/:id", verifyToken, asyncHandler(getTuition));
-router.patch("/:id", verifyToken, verifyStudent, asyncHandler(updateTuition));
+// Public routes: Anyone can browse approved and active tuitions.
+router.get("/", asyncHandler(listTuitions));
+router.get("/:id", asyncHandler(getTuition));
+
+// Tutor routes: Only authenticated tutors can create and update tuitions.
+router.post(
+  "/",
+  verifyToken,
+  verifyTutor,
+  validateBody(createTuitionSchema),
+  asyncHandler(createTuition),
+);
+
+router.patch(
+  "/:id",
+  verifyToken,
+  verifyTutor,
+  validateBody(updateTuitionSchema),
+  asyncHandler(updateTuition),
+);
+
+// Admin route: Approve or reject a tuition post.
+router.patch(
+  "/:id/approval",
+  verifyToken,
+  verifyAdmin,
+  validateBody(approvalSchema),
+  asyncHandler(approveTuition),
+);
 
 export default router;

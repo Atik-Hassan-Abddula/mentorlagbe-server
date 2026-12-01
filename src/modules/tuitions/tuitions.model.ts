@@ -1,17 +1,35 @@
+
 import type { ObjectId } from "mongodb";
 import { APP_COLLECTIONS } from "../../config/collections.js";
 import { getDb } from "../../config/db.js";
 
-export type TuitionStatus = "open" | "assigned" | "closed";
+export type TuitionMode = "Online" | "Offline";
+
+export type TuitionApprovalStatus =
+  | "pending"
+  | "approved"
+  | "rejected";
 
 export interface TuitionDoc {
   _id: ObjectId;
-  studentId: ObjectId;
+  tutorId: ObjectId;
+
   title: string;
   subject: string;
+  classLevel: string;
+  mode: TuitionMode;
+  location: string;
+  monthlyFee: number;
+  daysPerWeek: number;
+  bannerImage?: string;
   description: string;
-  budget: number;
-  status: TuitionStatus;
+
+  tutorName: string;
+  tutorEmail: string;
+
+  approvalStatus: TuitionApprovalStatus;
+  isActive: boolean;
+
   createdAt: Date;
   updatedAt: Date;
 }

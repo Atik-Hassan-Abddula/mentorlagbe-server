@@ -1,21 +1,206 @@
-import { NotImplementedError } from "../../utils/AppError.js";
-import { tuitionsCollection } from "./tuitions.model.js";
+
+import { ObjectId } from "mongodb";
+import { AppError } from "../../utils/AppError.js";
+import { usersCollection } from "../users/users.model.js";
+import {
+  tuitionsCollection,
+  type TuitionApprovalStatus,
+  type TuitionDoc,
+  type TuitionMode,
+} from "./tuitions.model.js";
+
+interface CreateTuitionInput {
+  title: string;
+  subject: string;
+  classLevel: string;
+  mode: TuitionMode;
+  location: string;
+  monthlyFee: number;
+  daysPerWeek: number;
+  bannerImage?: string;
+  description: string;
+}
+
+interface TuitionListFilters {
+  subject?: string;
+  classLevel?: string;
+  mode?: TuitionMode;
+  location?: string;
+  search?: string;
+}
 
 export const tuitionsService = {
-  async create(_input: unknown): Promise<never> {
-    void tuitionsCollection;
-    throw new NotImplementedError("Tuition creation");
+  async create(
+    input: CreateTuitionInput,
+    auth: { userId: string; email: string },
+  ): Promise<TuitionDoc> {
+    if (!ObjectId.isValid(auth.userId)) {
+      throw new AppError(400, "Invalid user ID", "INVALID_USER_ID");
+    }
+
+    const userId = new ObjectId(auth.userId);
+    const user = await usersCollection().findOne({ _id: userId });
+
+    if (!user) {
+      throw new AppError(404, "Tutor profile not found", "USER_NOT_FOUND");
+    }
+
+    const plan = user.plan ?? "free";
+
+    if (plan === "free") {
+      const existingCount = await tuitionsCollection().countDocuments({
+        tutorId: userId,
+      });
+
+      if (existingCount >= 2) {
+        throw new AppError(
+          403,
+          "Free plan allows only 2 tuition posts. Upgrade to Pro for unlimited posts.",
+          "FREE_PLAN_LIMIT",
+        );
+      }
+    }
+
+    const now = new Date();
+
+    const tuition: TuitionDoc = {
+      _id: new ObjectId(),
+      tutorId: userId,
+      ...input,
+      tutorName: user.name,
+      tutorEmail: auth.email,
+      approvalStatus: "pending",
+      isActive: true,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await tuitionsCollection().insertOne(tuition);
+
+    return tuition;
   },
 
-  async list(_input: unknown): Promise<never> {
-    throw new NotImplementedError("Tuition listing");
+  async list(filters: TuitionListFilters = {}): Promise<TuitionDoc[]> {
+    const query: Record<string, unknown> = {
+      approvalStatus: "approved",
+      isActive: true,
+    };
+
+    if (filters.subject) {
+      query.subject = {
+        $regex: filters.subject,
+        $options: "i",
+      };
+    }
+
+    if (filters.classLevel) {
+      query.classLevel = filters.classLevel;
+    }
+
+    if (filters.mode) {
+      query.mode = filters.mode;
+    }
+
+    if (filters.location) {
+      query.location = {
+        $regex: filters.location,
+        $options: "i",
+      };
+    }
+
+    if (filters.search) {
+      query.$or = [
+        { title: { $regex: filters.search, $options: "i" } },
+        { subject: { $regex: filters.search, $options: "i" } },
+        { description: { $regex: filters.search, $options: "i" } },
+      ];
+    }
+
+    return tuitionsCollection()
+      .find(query)
+      .sort({ createdAt: -1 })
+      .toArray();
   },
 
-  async findById(_id: string): Promise<never> {
-    throw new NotImplementedError("Tuition lookup");
+  async findById(id: string): Promise<TuitionDoc> {
+    if (!ObjectId.isValid(id)) {
+      throw new AppError(400, "Invalid tuition ID", "INVALID_TUITION_ID");
+    }
+
+    const tuition = await tuitionsCollection().findOne({
+      _id: new ObjectId(id),
+      approvalStatus: "approved",
+      isActive: true,
+    });
+
+    if (!tuition) {
+      throw new AppError(404, "Tuition not found", "TUITION_NOT_FOUND");
+    }
+
+    return tuition;
   },
 
-  async update(_id: string, _input: unknown): Promise<never> {
-    throw new NotImplementedError("Tuition update");
+  async update(
+    id: string,
+    input: Partial<CreateTuitionInput>,
+    auth: { userId: string },
+  ): Promise<TuitionDoc> {
+    if (!ObjectId.isValid(id) || !ObjectId.isValid(auth.userId)) {
+      throw new AppError(400, "Invalid ID", "INVALID_ID");
+    }
+
+    const tuitionId = new ObjectId(id);
+    const tutorId = new ObjectId(auth.userId);
+
+    const updated = await tuitionsCollection().findOneAndUpdate(
+      {
+        _id: tuitionId,
+        tutorId,
+      },
+      {
+        $set: {
+          ...input,
+          approvalStatus: "pending" as TuitionApprovalStatus,
+          updatedAt: new Date(),
+        },
+      },
+      { returnDocument: "after" },
+    );
+
+    if (!updated) {
+      throw new AppError(
+        404,
+        "Tuition not found or you are not the owner",
+        "TUITION_NOT_FOUND",
+      );
+    }
+
+    return updated;
+  },
+
+  async setApprovalStatus(
+    id: string,
+    status: "approved" | "rejected",
+  ): Promise<TuitionDoc> {
+    if (!ObjectId.isValid(id)) {
+      throw new AppError(400, "Invalid tuition ID", "INVALID_TUITION_ID");
+    }
+
+    const updated = await tuitionsCollection().findOneAndUpdate(
+      { _id: new ObjectId(id) },
+      {
+        $set: {
+          approvalStatus: status,
+          updatedAt: new Date(),
+        },
+      },
+      { returnDocument: "after" },
+    );
+
+    if (!updated) {
+      throw new AppError(404, "Tuition not found", "TUITION_NOT_FOUND");
+    }
+
+    return updated;
   },
 };
