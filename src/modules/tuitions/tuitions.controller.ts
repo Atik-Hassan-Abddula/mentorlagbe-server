@@ -32,6 +32,10 @@ export const approvalSchema = z.object({
   status: z.enum(["approved", "rejected"]),
 });
 
+export const activeStatusSchema = z.object({
+  isActive: z.boolean(),
+});
+
 // Create a new tuition post.
 export const createTuition: RequestHandler = async (req, res) => {
   const tuition = await tuitionsService.create(req.body, {
@@ -74,11 +78,20 @@ export const listPendingTuitions: RequestHandler = async (_req, res) => {
   });
 };
 
+// Tutor: List all of the logged-in tutor's tuition posts.
+export const listMyTuitions: RequestHandler = async (req, res) => {
+  const tuitions = await tuitionsService.listMine(req.auth!.userId);
+
+  res.status(200).json({
+    success: true,
+    results: tuitions.length,
+    data: tuitions,
+  });
+};
+
 // Get one approved tuition post.
 export const getTuition: RequestHandler = async (req, res) => {
-  const tuition = await tuitionsService.findById(
-    getTuitionId(req.params),
-  );
+  const tuition = await tuitionsService.findById(getTuitionId(req.params));
 
   res.status(200).json({
     success: true,
@@ -97,6 +110,21 @@ export const updateTuition: RequestHandler = async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Tuition updated successfully. Waiting for admin approval.",
+    data: tuition,
+  });
+};
+
+// Tutor: Activate or deactivate own tuition post.
+export const updateTuitionActiveStatus: RequestHandler = async (req, res) => {
+  const tuition = await tuitionsService.setActive(
+    getTuitionId(req.params),
+    req.body.isActive,
+    req.auth!.userId,
+  );
+
+  res.status(200).json({
+    success: true,
+    message: `Tuition ${req.body.isActive ? "activated" : "deactivated"} successfully.`,
     data: tuition,
   });
 };

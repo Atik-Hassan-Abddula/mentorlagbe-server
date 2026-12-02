@@ -7,23 +7,26 @@ import { verifyTutor } from "../../middlewares/verifyTutor.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 
 import {
+  activeStatusSchema,
   approvalSchema,
   approveTuition,
   createTuition,
   createTuitionSchema,
   getTuition,
+  listMyTuitions,
   listPendingTuitions,
   listTuitions,
   updateTuition,
+  updateTuitionActiveStatus,
   updateTuitionSchema,
 } from "./tuitions.controller.js";
 
 const router = Router();
 
-// Public routes: Anyone can browse approved and active tuitions.
+// Public: Browse approved and active tuition posts.
 router.get("/", asyncHandler(listTuitions));
 
-// Admin route: Get all pending tuition posts.
+// Admin: Get all pending tuition posts.
 router.get(
   "/admin/pending",
   verifyToken,
@@ -31,9 +34,15 @@ router.get(
   asyncHandler(listPendingTuitions),
 );
 
-router.get("/:id", asyncHandler(getTuition));
+// Tutor: Get own tuition posts.
+router.get(
+  "/my-tuitions",
+  verifyToken,
+  verifyTutor,
+  asyncHandler(listMyTuitions),
+);
 
-// Tutor routes: Only authenticated tutors can create and update tuitions.
+// Tutor: Create a tuition post.
 router.post(
   "/",
   verifyToken,
@@ -42,6 +51,7 @@ router.post(
   asyncHandler(createTuition),
 );
 
+// Tutor: Update own tuition post.
 router.patch(
   "/:id",
   verifyToken,
@@ -50,7 +60,16 @@ router.patch(
   asyncHandler(updateTuition),
 );
 
-// Admin route: Approve or reject a tuition post.
+// Tutor: Activate or deactivate own tuition post.
+router.patch(
+  "/:id/active",
+  verifyToken,
+  verifyTutor,
+  validateBody(activeStatusSchema),
+  asyncHandler(updateTuitionActiveStatus),
+);
+
+// Admin: Approve or reject a tuition post.
 router.patch(
   "/:id/approval",
   verifyToken,
@@ -58,5 +77,8 @@ router.patch(
   validateBody(approvalSchema),
   asyncHandler(approveTuition),
 );
+
+// Public: Get one approved and active tuition post.
+router.get("/:id", asyncHandler(getTuition));
 
 export default router;

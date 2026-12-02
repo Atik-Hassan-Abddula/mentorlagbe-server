@@ -48,7 +48,6 @@ export const tuitionsService = {
 
     const plan = user.plan ?? "free";
 
-    // Free tutors can create a maximum of 2 tuition posts.
     if (plan === "free") {
       const existingCount = await tuitionsCollection().countDocuments({
         tutorId: userId,
@@ -136,6 +135,18 @@ export const tuitionsService = {
       .toArray();
   },
 
+  // List all tuition posts belonging to the logged-in tutor.
+  async listMine(tutorId: string): Promise<TuitionDoc[]> {
+    if (!ObjectId.isValid(tutorId)) {
+      throw new AppError(400, "Invalid tutor ID", "INVALID_TUTOR_ID");
+    }
+
+    return tuitionsCollection()
+      .find({ tutorId: new ObjectId(tutorId) })
+      .sort({ createdAt: -1 })
+      .toArray();
+  },
+
   // Find one approved and active tuition post.
   async findById(id: string): Promise<TuitionDoc> {
     if (!ObjectId.isValid(id)) {
@@ -165,18 +176,50 @@ export const tuitionsService = {
       throw new AppError(400, "Invalid ID", "INVALID_ID");
     }
 
-    const tuitionId = new ObjectId(id);
-    const tutorId = new ObjectId(auth.userId);
-
     const updated = await tuitionsCollection().findOneAndUpdate(
       {
-        _id: tuitionId,
-        tutorId,
+        _id: new ObjectId(id),
+        tutorId: new ObjectId(auth.userId),
       },
       {
         $set: {
           ...input,
           approvalStatus: "pending" as TuitionApprovalStatus,
+          updatedAt: new Date(),
+        },
+      },
+      { returnDocument: "after" },
+    );
+
+    if (!updated) {
+      throw new AppError(
+        404,
+        "Tuition not found or you are not the owner",
+        "TUITION_NOT_FOUND",
+      );
+    }
+
+    return updated;
+  },
+
+  // Activate or deactivate a tutor's own tuition post.
+  async setActive(
+    id: string,
+    isActive: boolean,
+    tutorId: string,
+  ): Promise<TuitionDoc> {
+    if (!ObjectId.isValid(id) || !ObjectId.isValid(tutorId)) {
+      throw new AppError(400, "Invalid ID", "INVALID_ID");
+    }
+
+    const updated = await tuitionsCollection().findOneAndUpdate(
+      {
+        _id: new ObjectId(id),
+        tutorId: new ObjectId(tutorId),
+      },
+      {
+        $set: {
+          isActive,
           updatedAt: new Date(),
         },
       },
