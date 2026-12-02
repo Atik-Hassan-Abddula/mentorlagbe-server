@@ -1,12 +1,19 @@
+
 import { Router } from "express";
+import { verifyAdmin } from "../../middlewares/verifyAdmin.js";
 import { verifyToken } from "../../middlewares/verifyToken.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
-import { createCheckout, listPayments } from "./payments.controller.js";
+import {
+  createCheckout,
+  listPayments,
+} from "./payments.controller.js";
 
 const router = Router();
 
-// The webhook is mounted separately in app.ts so it can use express.raw().
+// Create Stripe Checkout Session.
 router.post("/checkout", verifyToken, asyncHandler(createCheckout));
-router.get("/", verifyToken, asyncHandler(listPayments));
+
+// Only Admin can view all payment transactions.
+router.get("/", verifyToken, verifyAdmin, asyncHandler(listPayments));
 
 export default router;
