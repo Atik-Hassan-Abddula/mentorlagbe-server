@@ -1,3 +1,4 @@
+
 import type { RequestHandler } from "express";
 import { AppError } from "../../utils/AppError.js";
 import { usersService } from "./users.service.js";
@@ -14,17 +15,20 @@ export const getMe: RequestHandler = async (req, res) => {
     email: user.email,
     role: user.role,
     image: user.image ?? null,
+    plan: user.plan ?? "free",
   });
 };
 
 export const listUsers: RequestHandler = async (_req, res) => {
   const users = await usersService.list();
+
   res.json(
     users.map((user) => ({
       id: user._id.toString(),
       name: user.name,
       email: user.email,
       role: user.role,
+      plan: user.plan ?? "free",
     })),
   );
 };

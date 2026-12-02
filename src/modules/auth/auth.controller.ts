@@ -1,3 +1,4 @@
+
 import { fromNodeHeaders } from "better-auth/node";
 import type { RequestHandler } from "express";
 import { z } from "zod";
@@ -14,10 +15,6 @@ export const signupSchema = z.object({
 
 type SignupRole = "student" | "tutor";
 
-/**
- * Role comes from the route, never from the request body, so a client cannot
- * self-assign `admin`. Better Auth performs the real credential creation.
- */
 export function signupWithRole(role: SignupRole): RequestHandler {
   return async (req, res) => {
     const input = signupSchema.parse(req.body);
@@ -37,6 +34,7 @@ export function signupWithRole(role: SignupRole): RequestHandler {
 
     const authUserId = response.user.id;
     const profile = await usersService.setRole(authUserId, role);
+
     if (!profile) throw new AppError(404, "USER_PROFILE_NOT_FOUND");
 
     const token = signAccessToken({
@@ -53,6 +51,7 @@ export function signupWithRole(role: SignupRole): RequestHandler {
         name: profile.name,
         email: profile.email,
         role: profile.role,
+        plan: profile.plan ?? "free",
       },
     });
   };
@@ -64,9 +63,12 @@ export const issueToken: RequestHandler = async (req, res) => {
     headers: fromNodeHeaders(req.headers),
   });
 
-  if (!session) throw new AppError(401, "UNAUTHORIZED", "NO_ACTIVE_SESSION");
+  if (!session) {
+    throw new AppError(401, "UNAUTHORIZED", "NO_ACTIVE_SESSION");
+  }
 
   const profile = await usersService.findByAuthUserId(session.user.id);
+
   if (!profile) throw new AppError(404, "USER_PROFILE_NOT_FOUND");
 
   const token = signAccessToken({
@@ -83,6 +85,7 @@ export const issueToken: RequestHandler = async (req, res) => {
       name: profile.name,
       email: profile.email,
       role: profile.role,
+      plan: profile.plan ?? "free",
     },
   });
 };
