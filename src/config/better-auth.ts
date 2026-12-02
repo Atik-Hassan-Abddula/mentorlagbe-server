@@ -1,3 +1,4 @@
+
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { usersService } from "../modules/users/users.service.js";
@@ -30,11 +31,24 @@ export const auth = betterAuth({
     autoSignIn: true,
   },
 
+  // Disable the email sign-in rate limit only during local development.
+  // Keep Better Auth's rate limiting enabled in production.
+  rateLimit: {
+    customRules:
+      process.env.NODE_ENV === "development"
+        ? {
+            "/sign-in/email": false,
+          }
+        : {},
+  },
+
   user: { modelName: AUTH_COLLECTIONS.users },
+
   session: {
     modelName: AUTH_COLLECTIONS.sessions,
     cookieCache: { enabled: true, maxAge: 60 },
   },
+
   account: { modelName: AUTH_COLLECTIONS.accounts },
   verification: { modelName: AUTH_COLLECTIONS.verifications },
 
