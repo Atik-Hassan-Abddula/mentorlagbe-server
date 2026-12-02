@@ -13,6 +13,8 @@ export interface UserDoc {
   name: string;
   email: string;
   image?: string | null;
+  phone?: string;
+  bio?: string;
   role: Role;
 
   // Subscription plan: Free or Pro

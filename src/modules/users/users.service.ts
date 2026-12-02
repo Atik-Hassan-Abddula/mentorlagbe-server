@@ -1,3 +1,4 @@
+
 import type { Role } from "../../types/index.js";
 import {
   usersCollection,
@@ -5,10 +6,18 @@ import {
   type UserDoc,
 } from "./users.model.js";
 
+type UpdateProfileInput = {
+  name?: string;
+  image?: string | null;
+  phone?: string;
+  bio?: string;
+};
+
 export const usersService = {
   /** Called from the Better Auth `user.create.after` database hook. */
   async ensureProfileFromAuthUser(profile: AuthUserProfile): Promise<UserDoc> {
     const now = new Date();
+
     const user = await usersCollection().findOneAndUpdate(
       { authUserId: profile.authUserId },
       {
@@ -25,12 +34,31 @@ export const usersService = {
       { upsert: true, returnDocument: "after" },
     );
 
-    if (!user) throw new Error("Failed to create application user profile");
+    if (!user) {
+      throw new Error("Failed to create application user profile");
+    }
+
     return user;
   },
 
   async findByAuthUserId(authUserId: string): Promise<UserDoc | null> {
     return usersCollection().findOne({ authUserId });
+  },
+
+  async updateProfile(
+    authUserId: string,
+    input: UpdateProfileInput,
+  ): Promise<UserDoc | null> {
+    return usersCollection().findOneAndUpdate(
+      { authUserId },
+      {
+        $set: {
+          ...input,
+          updatedAt: new Date(),
+        },
+      },
+      { returnDocument: "after" },
+    );
   },
 
   async setRole(authUserId: string, role: Role): Promise<UserDoc | null> {
@@ -42,6 +70,8 @@ export const usersService = {
   },
 
   async list(): Promise<UserDoc[]> {
-    return usersCollection().find({}, { projection: { authUserId: 0 } }).toArray();
+    return usersCollection()
+      .find({}, { projection: { authUserId: 0 } })
+      .toArray();
   },
 };
