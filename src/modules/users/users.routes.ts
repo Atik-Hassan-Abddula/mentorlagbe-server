@@ -9,6 +9,8 @@ import {
   listUsers,
   updateProfile,
   updateProfileSchema,
+  updateUserRole,
+  updateUserRoleSchema,
 } from "./users.controller.js";
 
 const router = Router();
@@ -23,5 +25,13 @@ router.patch(
 );
 
 router.get("/", verifyToken, verifyAdmin, asyncHandler(listUsers));
+
+router.patch(
+  "/:id/role",
+  verifyToken,
+  verifyAdmin,
+  validateBody(updateUserRoleSchema),
+  asyncHandler(updateUserRole),
+);
 
 export default router;

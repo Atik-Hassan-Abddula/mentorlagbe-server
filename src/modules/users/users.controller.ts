@@ -11,11 +11,18 @@ export const updateProfileSchema = z.object({
   bio: z.string().trim().max(500).optional(),
 });
 
+export const updateUserRoleSchema = z.object({
+  role: z.enum(["student", "tutor", "admin"]),
+});
+
 export const getMe: RequestHandler = async (req, res) => {
   if (!req.auth) throw new AppError(401, "UNAUTHORIZED");
 
   const user = await usersService.findByAuthUserId(req.auth.authUserId);
-  if (!user) throw new AppError(404, "USER_PROFILE_NOT_FOUND");
+
+  if (!user) {
+    throw new AppError(404, "USER_PROFILE_NOT_FOUND");
+  }
 
   res.json({
     id: user._id.toString(),
@@ -43,7 +50,9 @@ export const updateProfile: RequestHandler = async (req, res) => {
     input,
   );
 
-  if (!user) throw new AppError(404, "USER_PROFILE_NOT_FOUND");
+  if (!user) {
+    throw new AppError(404, "USER_PROFILE_NOT_FOUND");
+  }
 
   res.json({
     success: true,
@@ -73,4 +82,63 @@ export const listUsers: RequestHandler = async (_req, res) => {
       plan: user.plan ?? "free",
     })),
   );
+};
+
+export const updateUserRole: RequestHandler = async (req, res) => {
+  if (!req.auth) throw new AppError(401, "UNAUTHORIZED");
+
+  const { role } = updateUserRoleSchema.parse(req.body);
+
+  const userId = Array.isArray(req.params.id)
+    ? req.params.id[0]
+    : req.params.id;
+
+  if (!userId) {
+    throw new AppError(400, "INVALID_USER_ID");
+  }
+
+  const targetUser = await usersService.findById(userId);
+
+  if (!targetUser) {
+    throw new AppError(404, "USER_NOT_FOUND");
+  }
+
+  // An admin cannot change their own role.
+  if (targetUser._id.toString() === req.auth.userId) {
+    throw new AppError(400, "CANNOT_CHANGE_OWN_ROLE");
+  }
+
+  // Prevent demoting the last administrator.
+  if (targetUser.role === "admin" && role !== "admin") {
+    const users = await usersService.list();
+
+    const adminCount = users.filter(
+      (user) => user.role === "admin",
+    ).length;
+
+    if (adminCount <= 1) {
+      throw new AppError(400, "CANNOT_REMOVE_LAST_ADMIN");
+    }
+  }
+
+  const updatedUser = await usersService.setRole(
+    targetUser.authUserId,
+    role,
+  );
+
+  if (!updatedUser) {
+    throw new AppError(404, "USER_NOT_FOUND");
+  }
+
+  res.json({
+    success: true,
+    message: "User role updated successfully",
+    data: {
+      id: updatedUser._id.toString(),
+      name: updatedUser.name,
+      email: updatedUser.email,
+      role: updatedUser.role,
+      plan: updatedUser.plan ?? "free",
+    },
+  });
 };

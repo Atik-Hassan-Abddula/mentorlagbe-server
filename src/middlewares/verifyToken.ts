@@ -1,8 +1,9 @@
 
 import type { RequestHandler } from "express";
+import { usersService } from "../modules/users/users.service.js";
 import { verifyAccessToken } from "../services/token.service.js";
 
-export const verifyToken: RequestHandler = (req, res, next) => {
+export const verifyToken: RequestHandler = async (req, res, next) => {
   const header = req.header("authorization");
 
   if (!header?.startsWith("Bearer ")) {
@@ -14,9 +15,29 @@ export const verifyToken: RequestHandler = (req, res, next) => {
   }
 
   try {
-    req.auth = verifyAccessToken(header.slice(7).trim());
+    const token = verifyAccessToken(header.slice(7).trim());
+
+    const profile = await usersService.findByAuthUserId(
+      token.authUserId,
+    );
+
+    if (!profile || profile._id.toString() !== token.userId) {
+      res.status(401).json({
+        error: "INVALID_TOKEN",
+        message: "User profile not found or token is invalid",
+      });
+      return;
+    }
+
+    req.auth = {
+      userId: profile._id.toString(),
+      authUserId: profile.authUserId,
+      role: profile.role,
+      email: profile.email,
+    };
+
     next();
-  } catch {
-    res.status(401).json({ error: "INVALID_TOKEN" });
+  } catch (error) {
+    next(error);
   }
 };

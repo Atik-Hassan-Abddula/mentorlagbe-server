@@ -46,6 +46,16 @@ export const usersService = {
     return usersCollection().findOne({ authUserId });
   },
 
+  async findById(userId: string): Promise<UserDoc | null> {
+    if (!/^[0-9a-fA-F]{24}$/.test(userId)) {
+      return null;
+    }
+
+    return usersCollection().findOne({
+      _id: new ObjectId(userId),
+    });
+  },
+
   async updateProfile(
     authUserId: string,
     input: UpdateProfileInput,
