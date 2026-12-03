@@ -1,6 +1,7 @@
 
 import type { RequestHandler } from "express";
 import type Stripe from "stripe";
+
 import { env } from "../../config/env.js";
 import {
   requireStripe,
@@ -9,7 +10,9 @@ import {
 import { AppError } from "../../utils/AppError.js";
 import { paymentsService } from "./payments.service.js";
 
-/** Verify Stripe signature and process subscription events. */
+/**
+ * Verify Stripe signature and process subscription events.
+ */
 export const stripeWebhook: RequestHandler = async (req, res) => {
   const stripe = requireStripe();
   const webhookSecret = requireStripeWebhookSecret();
@@ -44,8 +47,12 @@ export const stripeWebhook: RequestHandler = async (req, res) => {
   });
 };
 
-/** Create a role-specific Stripe Subscription Checkout Session. */
+/**
+ * Create a role-specific Stripe Subscription Checkout Session.
+ */
 export const createCheckout: RequestHandler = async (req, res) => {
+  console.log("🔥 CURRENT SRC CHECKOUT CONTROLLER RUNNING");
+
   const user = req.auth;
 
   if (!user) {
@@ -53,8 +60,13 @@ export const createCheckout: RequestHandler = async (req, res) => {
   }
 
   if (user.role !== "student" && user.role !== "tutor") {
-    throw new AppError(403, "ONLY_STUDENT_AND_TUTOR_CAN_SUBSCRIBE");
+    throw new AppError(
+      403,
+      "ONLY_STUDENT_AND_TUTOR_CAN_SUBSCRIBE",
+    );
   }
+
+  console.log("Checkout user role:", user.role);
 
   const session = await paymentsService.createCheckoutSession({
     userId: user.userId,
@@ -67,8 +79,13 @@ export const createCheckout: RequestHandler = async (req, res) => {
   });
 
   if (!session.url) {
-    throw new AppError(502, "STRIPE_CHECKOUT_URL_NOT_AVAILABLE");
+    throw new AppError(
+      502,
+      "STRIPE_CHECKOUT_URL_NOT_AVAILABLE",
+    );
   }
+
+  console.log("Stripe Checkout Session created:", session.id);
 
   res.status(200).json({
     success: true,
@@ -79,11 +96,13 @@ export const createCheckout: RequestHandler = async (req, res) => {
   });
 };
 
-/** Return all payment transactions for Admin. */
+/**
+ * Return all payment transactions for Admin.
+ */
 export const listPayments: RequestHandler = async (_req, res) => {
   const payments = await paymentsService.list();
 
-  res.json({
+  res.status(200).json({
     success: true,
     results: payments.length,
     data: payments,

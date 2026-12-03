@@ -4,18 +4,22 @@ import cors from "cors";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
+
 import { auth } from "./config/better-auth.js";
 import { isDbConnected } from "./config/db.js";
 import { env } from "./config/env.js";
+
 import { errorHandler } from "./middlewares/errorHandler.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import { stripeWebhook } from "./modules/payments/payments.controller.js";
+
 import apiRouter from "./routes/index.js";
 import { asyncHandler } from "./utils/asyncHandler.js";
 
 const app = express();
 
 app.disable("x-powered-by");
+
 app.use(helmet());
 
 app.use(
@@ -36,8 +40,12 @@ app.use(
   }),
 );
 
+// Health Check
 app.get("/health", (_req, res) => {
-  res.json({ status: "ok", db: isDbConnected() ? "connected" : "connecting" });
+  res.json({
+    status: "ok",
+    db: isDbConnected() ? "connected" : "connecting",
+  });
 });
 
 // Custom authentication endpoints
@@ -56,9 +64,30 @@ app.post(
 // JSON body parser
 app.use(express.json({ limit: "1mb" }));
 
+// Temporary payment debugging middleware
+app.use("/api/payments", (req, res, next) => {
+  console.log(
+    "🔥 PAYMENT REQUEST RECEIVED:",
+    req.method,
+    req.originalUrl,
+  );
+
+  res.on("finish", () => {
+    console.log(
+      "🔥 PAYMENT RESPONSE:",
+      req.method,
+      req.originalUrl,
+      res.statusCode,
+    );
+  });
+
+  next();
+});
+
+// API routes
 app.use("/api", apiRouter);
 
+// Global error handler
 app.use(errorHandler);
 
 export default app;
-
