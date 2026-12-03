@@ -51,8 +51,6 @@ export const stripeWebhook: RequestHandler = async (req, res) => {
  * Create a role-specific Stripe Subscription Checkout Session.
  */
 export const createCheckout: RequestHandler = async (req, res) => {
-  console.log("🔥 CURRENT SRC CHECKOUT CONTROLLER RUNNING");
-
   const user = req.auth;
 
   if (!user) {
@@ -66,16 +64,14 @@ export const createCheckout: RequestHandler = async (req, res) => {
     );
   }
 
-  console.log("Checkout user role:", user.role);
-
   const session = await paymentsService.createCheckoutSession({
     userId: user.userId,
     email: user.email,
     role: user.role,
     successUrl:
-      `${env.CLIENT_URL}/pricing?checkout=success` +
-      `&session_id={CHECKOUT_SESSION_ID}`,
-    cancelUrl: `${env.CLIENT_URL}/pricing?checkout=cancelled`,
+      `${env.CLIENT_URL}/payment/success` +
+      `?session_id={CHECKOUT_SESSION_ID}`,
+    cancelUrl: `${env.CLIENT_URL}/payment/cancel`,
   });
 
   if (!session.url) {
@@ -85,13 +81,64 @@ export const createCheckout: RequestHandler = async (req, res) => {
     );
   }
 
-  console.log("Stripe Checkout Session created:", session.id);
-
   res.status(200).json({
     success: true,
     data: {
       sessionId: session.id,
       url: session.url,
+    },
+  });
+};
+
+/**
+ * Verify a Checkout Session belongs to the authenticated user.
+ */
+export const verifyCheckoutSession: RequestHandler = async (
+  req,
+  res,
+) => {
+  const user = req.auth;
+
+  if (!user) {
+    throw new AppError(401, "UNAUTHORIZED");
+  }
+
+  const sessionId =
+    typeof req.query.session_id === "string"
+      ? req.query.session_id.trim()
+      : "";
+
+  if (!sessionId) {
+    throw new AppError(400, "MISSING_CHECKOUT_SESSION_ID");
+  }
+
+  const stripe = requireStripe();
+
+  const session =
+    await stripe.checkout.sessions.retrieve(sessionId);
+
+  if (
+    session.client_reference_id !== user.userId ||
+    session.metadata?.userId !== user.userId
+  ) {
+    throw new AppError(403, "CHECKOUT_SESSION_ACCESS_DENIED");
+  }
+
+  if (session.mode !== "subscription") {
+    throw new AppError(400, "INVALID_CHECKOUT_SESSION_MODE");
+  }
+
+  const paid =
+    session.status === "complete" &&
+    (session.payment_status === "paid" ||
+      session.payment_status === "no_payment_required");
+
+  res.status(200).json({
+    success: true,
+    data: {
+      paid,
+      status: session.status,
+      paymentStatus: session.payment_status,
     },
   });
 };
