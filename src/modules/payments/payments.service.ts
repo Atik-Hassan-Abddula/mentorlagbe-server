@@ -2,31 +2,44 @@
 import {
   requireStripe,
   requireStripePrice,
-  type StripePrices,
 } from "../../config/stripe.js";
 import { NotImplementedError } from "../../utils/AppError.js";
 import { usersCollection } from "../users/users.model.js";
 import { paymentsCollection } from "./payments.model.js";
 
+type SubscriptionRole = "student" | "tutor";
+
 export const paymentsService = {
   /**
-   * Real Stripe Checkout helper.
+   * Create a monthly Stripe Subscription Checkout Session.
    */
   async createCheckoutSession(input: {
     userId: string;
-    priceId: keyof StripePrices;
+    email: string;
+    role: SubscriptionRole;
     successUrl: string;
     cancelUrl: string;
   }) {
     const stripe = requireStripe();
-    const price = requireStripePrice(input.priceId);
+    const price = requireStripePrice(input.role);
+
+    const metadata = {
+      userId: input.userId,
+      role: input.role,
+      plan: "pro",
+    };
 
     return stripe.checkout.sessions.create({
-      mode: "payment",
+      mode: "subscription",
       line_items: [{ price, quantity: 1 }],
       success_url: input.successUrl,
       cancel_url: input.cancelUrl,
-      metadata: { userId: input.userId },
+      client_reference_id: input.userId,
+      customer_email: input.email,
+      metadata,
+      subscription_data: {
+        metadata,
+      },
     });
   },
 
@@ -36,7 +49,6 @@ export const paymentsService = {
 
   /**
    * List all payments with their associated user information.
-   * This method is intended for Admin access only.
    */
   async list() {
     const payments = await paymentsCollection()
