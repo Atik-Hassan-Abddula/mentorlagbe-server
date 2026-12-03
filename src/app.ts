@@ -40,6 +40,16 @@ app.use(
   }),
 );
 
+// Root API Welcome Route
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Welcome to MentorLagbe Backend API!",
+    status: "running",
+    health: "/health",
+  });
+});
+
 // Health Check
 app.get("/health", (_req, res) => {
   res.json({
