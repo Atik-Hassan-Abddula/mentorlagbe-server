@@ -54,6 +54,10 @@ export const auth = betterAuth({
 
   advanced: {
     database: { joins: true },
+    defaultCookieAttributes: {
+      sameSite: "none",
+      secure: true,
+    },
   },
 
   databaseHooks: {
