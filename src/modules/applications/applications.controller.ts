@@ -77,3 +77,16 @@ export const updateApplicationStatus: RequestHandler = async (req, res) => {
     data: application,
   });
 };
+
+// Student: Delete own pending application.
+export const deleteApplication: RequestHandler = async (req, res) => {
+  await applicationsService.deletePending(
+    getApplicationId(req.params),
+    req.auth!.userId,
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Pending application deleted successfully.",
+  });
+};

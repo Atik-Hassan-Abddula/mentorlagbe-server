@@ -181,4 +181,28 @@ export const applicationsService = {
 
     return updated;
   },
+
+  // Student: Delete own pending application only.
+  async deletePending(
+    id: string,
+    studentId: string,
+  ): Promise<void> {
+    if (!ObjectId.isValid(id) || !ObjectId.isValid(studentId)) {
+      throw new AppError(400, "Invalid ID", "INVALID_ID");
+    }
+
+    const result = await applicationsCollection().deleteOne({
+      _id: new ObjectId(id),
+      studentId: new ObjectId(studentId),
+      status: "pending",
+    });
+
+    if (result.deletedCount === 0) {
+      throw new AppError(
+        404,
+        "Pending application not found or you are not the owner",
+        "APPLICATION_NOT_FOUND",
+      );
+    }
+  },
 };

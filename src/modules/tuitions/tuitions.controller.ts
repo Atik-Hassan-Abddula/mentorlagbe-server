@@ -14,6 +14,25 @@ function getTuitionId(params: Record<string, string | string[]>): string {
   return id;
 }
 
+function getQueryString(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim()
+    ? value.trim()
+    : undefined;
+}
+
+function getQueryNumber(
+  value: unknown,
+  defaultValue: number,
+): number {
+  if (typeof value !== "string" || !/^\d+$/.test(value)) {
+    return defaultValue;
+  }
+
+  const parsed = Number(value);
+
+  return Number.isSafeInteger(parsed) ? parsed : defaultValue;
+}
+
 export const createTuitionSchema = z.object({
   title: z.string().min(3),
   subject: z.string().min(2),
@@ -50,20 +69,30 @@ export const createTuition: RequestHandler = async (req, res) => {
   });
 };
 
-// Public tuition listing.
+// Public tuition listing with server-side pagination and filters.
 export const listTuitions: RequestHandler = async (req, res) => {
-  const tuitions = await tuitionsService.list({
-    subject: req.query.subject as string | undefined,
-    classLevel: req.query.classLevel as string | undefined,
-    mode: req.query.mode as "Online" | "Offline" | undefined,
-    location: req.query.location as string | undefined,
-    search: req.query.search as string | undefined,
+  const result = await tuitionsService.list({
+    subject: getQueryString(req.query.subject),
+    classLevel: getQueryString(req.query.classLevel),
+    mode: getQueryString(req.query.mode) as "Online" | "Offline" | undefined,
+    location: getQueryString(req.query.location),
+    search: getQueryString(req.query.search),
+    page: getQueryNumber(req.query.page, 1),
+    limit: getQueryNumber(req.query.limit, 10),
   });
 
   res.status(200).json({
     success: true,
-    results: tuitions.length,
-    data: tuitions,
+    results: result.data.length,
+    pagination: {
+      currentPage: result.currentPage,
+      totalPages: result.totalPages,
+      totalItems: result.totalItems,
+      limit: result.limit,
+      hasNextPage: result.hasNextPage,
+      hasPrevPage: result.hasPrevPage,
+    },
+    data: result.data,
   });
 };
 
@@ -140,5 +169,28 @@ export const approveTuition: RequestHandler = async (req, res) => {
     success: true,
     message: `Tuition ${req.body.status} successfully.`,
     data: tuition,
+  });
+};
+
+// Tutor: Delete own tuition post.
+export const deleteMyTuition: RequestHandler = async (req, res) => {
+  await tuitionsService.deleteMine(
+    getTuitionId(req.params),
+    req.auth!.userId,
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Tuition and related applications deleted successfully.",
+  });
+};
+
+// Admin: Delete any tuition post.
+export const adminDeleteTuition: RequestHandler = async (req, res) => {
+  await tuitionsService.deleteById(getTuitionId(req.params));
+
+  res.status(200).json({
+    success: true,
+    message: "Tuition and related applications deleted successfully.",
   });
 };

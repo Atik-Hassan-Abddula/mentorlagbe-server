@@ -2,6 +2,7 @@
 import { ObjectId } from "mongodb";
 import { AppError } from "../../utils/AppError.js";
 import { usersCollection } from "../users/users.model.js";
+import { applicationsCollection } from "../applications/applications.model.js";
 import {
   tuitionsCollection,
   type TuitionApprovalStatus,
@@ -27,6 +28,18 @@ interface TuitionListFilters {
   mode?: TuitionMode;
   location?: string;
   search?: string;
+  page?: number;
+  limit?: number;
+}
+
+interface TuitionListResult {
+  data: TuitionDoc[];
+  totalItems: number;
+  currentPage: number;
+  totalPages: number;
+  limit: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
 }
 
 export const tuitionsService = {
@@ -81,8 +94,10 @@ export const tuitionsService = {
     return tuition;
   },
 
-  // List approved and active tuition posts for public users.
-  async list(filters: TuitionListFilters = {}): Promise<TuitionDoc[]> {
+  // List approved and active tuition posts with server-side pagination.
+  async list(
+    filters: TuitionListFilters = {},
+  ): Promise<TuitionListResult> {
     const query: Record<string, unknown> = {
       approvalStatus: "approved",
       isActive: true,
@@ -118,10 +133,42 @@ export const tuitionsService = {
       ];
     }
 
-    return tuitionsCollection()
-      .find(query)
-      .sort({ createdAt: -1 })
-      .toArray();
+    const currentPage = Math.max(
+      1,
+      Math.floor(filters.page ?? 1),
+    );
+
+    const limit = Math.min(
+      50,
+      Math.max(1, Math.floor(filters.limit ?? 10)),
+    );
+
+    const skip = (currentPage - 1) * limit;
+
+    const collection = tuitionsCollection();
+
+    const [data, totalItems] = await Promise.all([
+      collection
+        .find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .toArray(),
+
+      collection.countDocuments(query),
+    ]);
+
+    const totalPages = Math.ceil(totalItems / limit);
+
+    return {
+      data,
+      totalItems,
+      currentPage,
+      totalPages,
+      limit,
+      hasNextPage: currentPage < totalPages,
+      hasPrevPage: currentPage > 1 && totalPages > 0,
+    };
   },
 
   // List pending tuition posts for admin review.
@@ -262,5 +309,50 @@ export const tuitionsService = {
     }
 
     return updated;
+  },
+
+  // Admin: Delete any tuition post.
+  async deleteById(id: string): Promise<void> {
+    if (!ObjectId.isValid(id)) {
+      throw new AppError(400, "Invalid tuition ID", "INVALID_TUITION_ID");
+    }
+
+    const tuitionId = new ObjectId(id);
+
+    const result = await tuitionsCollection().deleteOne({
+      _id: tuitionId,
+    });
+
+    if (result.deletedCount === 0) {
+      throw new AppError(404, "Tuition not found", "TUITION_NOT_FOUND");
+    }
+
+    // Delete applications related to this tuition.
+    await applicationsCollection().deleteMany({ tuitionId });
+  },
+
+  // Tutor: Delete only their own tuition post.
+  async deleteMine(id: string, tutorId: string): Promise<void> {
+    if (!ObjectId.isValid(id) || !ObjectId.isValid(tutorId)) {
+      throw new AppError(400, "Invalid ID", "INVALID_ID");
+    }
+
+    const tuitionId = new ObjectId(id);
+
+    const result = await tuitionsCollection().deleteOne({
+      _id: tuitionId,
+      tutorId: new ObjectId(tutorId),
+    });
+
+    if (result.deletedCount === 0) {
+      throw new AppError(
+        404,
+        "Tuition not found or you are not the owner",
+        "TUITION_NOT_FOUND",
+      );
+    }
+
+    // Delete applications related to this tuition.
+    await applicationsCollection().deleteMany({ tuitionId });
   },
 };

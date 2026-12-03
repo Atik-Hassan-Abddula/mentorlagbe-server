@@ -8,10 +8,12 @@ import { asyncHandler } from "../../utils/asyncHandler.js";
 
 import {
   activeStatusSchema,
+  adminDeleteTuition,
   approvalSchema,
   approveTuition,
   createTuition,
   createTuitionSchema,
+  deleteMyTuition,
   getTuition,
   listMyTuitions,
   listPendingTuitions,
@@ -34,6 +36,14 @@ router.get(
   asyncHandler(listPendingTuitions),
 );
 
+// Admin: Delete any tuition post.
+router.delete(
+  "/admin/:id",
+  verifyToken,
+  verifyAdmin,
+  asyncHandler(adminDeleteTuition),
+);
+
 // Tutor: Get own tuition posts.
 router.get(
   "/my-tuitions",
@@ -49,6 +59,14 @@ router.post(
   verifyTutor,
   validateBody(createTuitionSchema),
   asyncHandler(createTuition),
+);
+
+// Tutor: Delete own tuition post.
+router.delete(
+  "/:id",
+  verifyToken,
+  verifyTutor,
+  asyncHandler(deleteMyTuition),
 );
 
 // Tutor: Update own tuition post.

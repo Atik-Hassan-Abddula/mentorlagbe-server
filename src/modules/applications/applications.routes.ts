@@ -9,6 +9,7 @@ import { asyncHandler } from "../../utils/asyncHandler.js";
 import {
   createApplication,
   createApplicationSchema,
+  deleteApplication,
   listApplications,
   updateApplicationStatus,
   updateApplicationStatusSchema,
@@ -30,6 +31,14 @@ router.get(
   "/",
   verifyToken,
   asyncHandler(listApplications),
+);
+
+// Student: Delete own pending application.
+router.delete(
+  "/:id",
+  verifyToken,
+  verifyStudent,
+  asyncHandler(deleteApplication),
 );
 
 // Tutor: Accept or reject an application.
