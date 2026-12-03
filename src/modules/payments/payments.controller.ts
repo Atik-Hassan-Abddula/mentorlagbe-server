@@ -6,11 +6,11 @@ import {
   requireStripe,
   requireStripeWebhookSecret,
 } from "../../config/stripe.js";
-import { AppError, NotImplementedError } from "../../utils/AppError.js";
+import { AppError } from "../../utils/AppError.js";
 import { paymentsService } from "./payments.service.js";
 
-/** Raw-body webhook: signature is verified before handling. */
-export const stripeWebhook: RequestHandler = (req, res) => {
+/** Verify Stripe signature and process subscription events. */
+export const stripeWebhook: RequestHandler = async (req, res) => {
   const stripe = requireStripe();
   const webhookSecret = requireStripeWebhookSecret();
 
@@ -36,8 +36,9 @@ export const stripeWebhook: RequestHandler = (req, res) => {
     throw new AppError(400, "INVALID_STRIPE_SIGNATURE");
   }
 
-  // Event persistence and subscription updates will be implemented next.
-  res.json({
+  await paymentsService.processWebhookEvent(event);
+
+  res.status(200).json({
     received: true,
     type: event.type,
   });

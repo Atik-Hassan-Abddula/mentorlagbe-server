@@ -1,4 +1,5 @@
 
+import { ObjectId } from "mongodb";
 import type { Role } from "../../types/index.js";
 import {
   usersCollection,
@@ -65,6 +66,27 @@ export const usersService = {
     return usersCollection().findOneAndUpdate(
       { authUserId },
       { $set: { role, updatedAt: new Date() } },
+      { returnDocument: "after" },
+    );
+  },
+
+  /** Update a user's subscription plan using the application user ID. */
+  async updatePlan(
+    userId: string,
+    plan: "free" | "pro",
+  ): Promise<UserDoc | null> {
+    if (!/^[0-9a-fA-F]{24}$/.test(userId)) {
+      return null;
+    }
+
+    return usersCollection().findOneAndUpdate(
+      { _id: new ObjectId(userId) },
+      {
+        $set: {
+          plan,
+          updatedAt: new Date(),
+        },
+      },
       { returnDocument: "after" },
     );
   },
