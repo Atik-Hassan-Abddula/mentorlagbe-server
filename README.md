@@ -1,51 +1,128 @@
-# ⚙️ MentorLagbe — Server
+
+
+# ⚙️ MentorLagbe — Backend API
 
 <p align="center">
-  <strong>Powering Smarter Connections Between Students and Tutors.</strong>
+
+**Powering Connections. Managing Education. Enabling Growth.**
+
+A robust REST API for the MentorLagbe tuition management platform.
+
 </p>
 
 <p align="center">
-  A secure and scalable REST API backend for the MentorLagbe tuition management platform.
+
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![Express.js](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Stripe](https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white)
+
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
-  <img src="https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express.js" />
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
-</p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Status-Active-success?style=flat-square" alt="Project Status" />
-  <img src="https://img.shields.io/badge/Deployment-Vercel-black?style=flat-square&logo=vercel" alt="Vercel" />
+[![Live API](https://img.shields.io/badge/Live_API-Visit_Server-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://mentor-server-ten.vercel.app)
+[![Frontend](https://img.shields.io/badge/Frontend-MentorLagbe-0EA5E9?style=for-the-badge&logo=vercel&logoColor=white)](https://mentor-teal-nine.vercel.app/)
+
 </p>
 
 ---
 
 ## 🌐 Live API
 
-**Production API:** https://mentor-server-ten.vercel.app
+**Backend API:** https://mentor-server-ten.vercel.app
 
-## 📖 About the Project
+**Frontend Application:** https://mentor-teal-nine.vercel.app/
 
-MentorLagbe Server is the backend service responsible for the platform's core business logic, database operations, authentication, authorization, tuition management, applications, and subscription payments.
+**API Base URL:**
 
-It provides REST API functionality for the MentorLagbe frontend and manages communication between users, the database, and external services.
+```text
+https://mentor-server-ten.vercel.app
+```
 
-The backend is developed with TypeScript and Express.js, using MongoDB for data persistence.
+---
 
-## ✨ Core Responsibilities
+## 💡 About the Backend
+
+The MentorLagbe Backend is the server-side application responsible for managing the platform's core business logic, database operations, authentication, authorization, and payment processing.
+
+Built with Node.js, Express.js, TypeScript, and MongoDB, it provides RESTful API endpoints for students, tutors, and administrators.
+
+The backend acts as the communication layer between the frontend application and the database while ensuring secure and reliable data management.
+
+### 🎯 Core Responsibilities
 
 - User authentication and authorization.
-- Student, Tutor, and Admin role management.
-- Tuition creation and management.
-- Student application management.
-- Student review management.
-- Admin operations.
+- Student and tutor management.
+- Tuition post management.
+- Application management.
+- Review and rating management.
 - Subscription and payment processing.
-- Stripe webhook event handling.
-- Secure database operations.
-- API request validation and error handling.
+- Admin-level operations.
+- Database integration and validation.
+
+---
+
+## ✨ Key Features
+
+### 🔐 Authentication & Authorization
+
+- Secure user authentication.
+- Token-based authentication.
+- Protected API routes.
+- Role-based access control.
+- Student, tutor, and admin permissions.
+
+### 🎓 Student Management
+
+- Student profile management.
+- Tuition discovery support.
+- Tuition application handling.
+- Application status tracking.
+- Review and feedback management.
+
+### 👨‍🏫 Tutor Management
+
+- Tutor profile management.
+- Tuition post creation and management.
+- Student application management.
+- Applicant tracking.
+- Subscription plan support.
+
+### 📚 Tuition Management
+
+- Create tuition opportunities.
+- Retrieve tuition listings.
+- View individual tuition details.
+- Update tuition information.
+- Manage tuition-related operations.
+
+### ⭐ Review & Rating System
+
+- Submit reviews for accepted tutors.
+- Rating validation.
+- Review management.
+- Store review information with application records.
+
+### 💳 Stripe Payment Integration
+
+- Stripe Checkout Session creation.
+- Subscription payment processing.
+- Stripe webhook integration.
+- Webhook signature verification.
+- Payment transaction records.
+- Subscription plan updates.
+- Failed payment event handling.
+
+### 🛡️ Administrative Features
+
+- User management.
+- Tuition monitoring.
+- Payment transaction management.
+- Administrative API operations.
+
+---
 
 ## 🧰 Technology Stack
 
@@ -53,51 +130,52 @@ The backend is developed with TypeScript and Express.js, using MongoDB for data 
 |---|---|
 | Node.js | JavaScript runtime |
 | Express.js | Backend framework |
-| TypeScript | Type safety |
+| TypeScript | Static type checking |
 | MongoDB | NoSQL database |
-| Better Auth / JWT | Authentication integration |
-| Stripe | Payment processing |
-| ImgBB | Image hosting integration |
-| dotenv | Environment configuration |
+| Stripe | Subscription payment processing |
+| JWT | Token-based authentication |
+| npm | Package management |
+| Vercel | Backend deployment |
 
-## 🗄️ Database Collections
+---
 
-The application uses MongoDB collections to organize platform data.
+## 🏗️ Backend Architecture
 
-| Collection | Responsibility |
-|---|---|
-| `users` | User profiles, roles, and subscription plans |
-| `tuitions` | Tuition posts and related information |
-| `applications` | Student applications and application status |
-| `payments` | Payment and subscription transaction records |
+```text
+                 ┌──────────────────────┐
+                 │   Next.js Frontend   │
+                 │    MentorLagbe       │
+                 └──────────┬───────────┘
+                            │
+                            │ HTTP Requests
+                            ▼
+                 ┌──────────────────────┐
+                 │    Express Server    │
+                 │     REST API         │
+                 └──────────┬───────────┘
+                            │
+                  ┌─────────┴─────────┐
+                  ▼                   ▼
+          ┌──────────────┐    ┌──────────────┐
+          │ Middleware   │    │ Controllers  │
+          │ Auth / Roles │    │ Request Logic│
+          └──────────────┘    └──────┬───────┘
+                                     │
+                                     ▼
+                            ┌────────────────┐
+                            │   Services     │
+                            │ Business Logic │
+                            └───────┬────────┘
+                                    │
+                          ┌─────────┴─────────┐
+                          ▼                   ▼
+                  ┌──────────────┐    ┌──────────────┐
+                  │   MongoDB    │    │    Stripe    │
+                  │   Database   │    │   Payments   │
+                  └──────────────┘    └──────────────┘
+```
 
-## 🔐 Authentication & Authorization
-
-MentorLagbe supports role-based access for three types of users:
-
-| Role | Access |
-|---|---|
-| Student | Browse tuition posts and manage applications |
-| Tutor | Create tuition posts and manage applicants |
-| Admin | Manage users, tuition posts, and platform activities |
-
-Protected API routes use authentication and authorization middleware to verify access permissions before executing protected operations.
-
-## 💳 Stripe Payment Integration
-
-Stripe handles subscription checkout and payment processing.
-
-### Payment Workflow
-
-1. An authenticated user requests a checkout session.
-2. The backend creates a Stripe Checkout Session.
-3. The user completes the payment through Stripe.
-4. Stripe sends webhook events to the backend.
-5. The backend verifies webhook signatures.
-6. Payment records are processed and stored.
-7. The user's subscription plan is updated after a successful payment.
-
-**Security:** Payment status must be verified on the server. Client-side payment information is never considered sufficient proof of a successful transaction.
+---
 
 ## 📂 Project Structure
 
@@ -105,33 +183,39 @@ Stripe handles subscription checkout and payment processing.
 mentorlagbe-server/
 │
 ├── src/
+│   ├── app/
+│   │
 │   ├── config/
-│   ├── controllers/
+│   │
+│   ├── modules/
+│   │
 │   ├── middlewares/
-│   ├── routes/
-│   ├── services/
-│   ├── types/
+│   │
 │   ├── utils/
+│   │
+│   ├── types/
+│   │
 │   └── server.ts
 │
 ├── .env
+├── .gitignore
 ├── package.json
 ├── tsconfig.json
 └── README.md
 ```
 
-*This is a conceptual structure. Update it according to the actual backend repository.*
+---
 
-## 🚀 Getting Started
+## ⚙️ Installation & Setup
 
 ### Prerequisites
 
-Install the following:
+Before running the project, install:
 
 - Node.js
 - npm
-- MongoDB
 - Git
+- MongoDB connection
 
 ### 1. Clone the Repository
 
@@ -139,7 +223,7 @@ Install the following:
 git clone YOUR_SERVER_REPOSITORY_URL
 ```
 
-### 2. Navigate to the Project
+### 2. Navigate to the Backend Directory
 
 ```bash
 cd mentorlagbe-server
@@ -153,114 +237,170 @@ npm install
 
 ### 4. Configure Environment Variables
 
-Create a `.env` file in the backend project root.
+Create a `.env` file in the project root.
 
-Add the environment variables required by your application.
+Add the environment variables required by your backend configuration.
 
 Typical configuration categories include:
 
-| Configuration | Purpose |
-|---|---|
-| MongoDB connection | Database connectivity |
-| Client URL | Frontend origin |
-| Authentication secrets | Secure authentication |
-| Stripe credentials | Payment processing |
-| Stripe webhook secret | Webhook signature verification |
-| Image hosting credentials | Image uploads |
+```env
+PORT=5000
+NODE_ENV=development
 
-Use the exact variable names defined in your backend environment configuration.
+DATABASE_URL=your_mongodb_connection_string
 
-**Important:** Never upload `.env` files or expose private API credentials in a public repository.
+JWT_SECRET=your_jwt_secret
+
+CLIENT_URL=http://localhost:3000
+
+STRIPE_SECRET_KEY=your_stripe_secret_key
+STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
+```
+
+**Important:** These are example variable names. Use the exact names defined in your actual backend environment configuration.
+
+Never commit `.env` files or expose private credentials.
 
 ### 5. Start the Development Server
+
+Use the development command defined in your `package.json`.
+
+For example:
 
 ```bash
 npm run dev
 ```
 
-Use the development URL printed by the server in your terminal.
+Your local API may be available at:
 
-## 🏗️ Production Build
-
-Run TypeScript validation:
-
-```bash
-npx tsc --noEmit
+```text
+http://localhost:5000
 ```
 
-Compile the backend:
+---
 
-```bash
-npm run build
-```
+## 🔌 API Capabilities
 
-Start the production server:
+The backend provides API functionality for the following areas:
 
-```bash
-npm start
-```
-
-*The available commands depend on the scripts defined in `package.json`.*
-
-## 🔌 API Architecture
-
-The backend exposes REST API endpoints consumed by the frontend.
-
-The API is organized around these main resources:
-
-| Resource | Responsibility |
+| Module | Responsibility |
 |---|---|
-| Authentication | Registration, login, and session verification |
-| Users | User profiles and role management |
-| Tuitions | Tuition creation, retrieval, updates, and deletion |
-| Applications | Student applications and tutor review |
-| Payments | Checkout, verification, and transaction management |
-| Admin | Platform administration |
+| Authentication | Registration, login, user authentication |
+| Users | User and profile management |
+| Tuitions | Tuition post operations |
+| Applications | Student application management |
+| Reviews | Tutor reviews and ratings |
+| Payments | Stripe checkout and payment records |
+| Admin | Administrative operations |
 
-For exact endpoint paths, HTTP methods, request bodies, and response formats, refer to the route files in `src/routes/`.
+The exact endpoint paths and HTTP methods depend on the registered Express routes.
 
-## 🌍 Deployment
+---
+
+## 💳 Stripe Payment Workflow
+
+MentorLagbe uses Stripe to handle premium subscription payments.
+
+### Payment Lifecycle
+
+```text
+       User Selects Premium Plan
+                  │
+                  ▼
+       Frontend Requests Checkout
+                  │
+                  ▼
+       Backend Creates Stripe Session
+                  │
+                  ▼
+         Stripe Hosted Checkout
+                  │
+                  ▼
+          Payment Completed
+                  │
+                  ▼
+          Stripe Webhook Event
+                  │
+                  ▼
+        Backend Verifies Signature
+                  │
+                  ▼
+         Update Payment Records
+                  │
+                  ▼
+         Update User Subscription
+```
+
+### Supported Payment Operations
+
+- Create checkout sessions.
+- Verify checkout sessions.
+- Process Stripe webhook events.
+- Handle successful invoice payments.
+- Handle failed invoice payments.
+- Handle subscription cancellation events.
+- Store payment transaction information.
+
+---
+
+## 🔐 Security Practices
+
+Security is an important part of the MentorLagbe backend.
+
+- Protect private API routes with authentication middleware.
+- Apply role-based authorization.
+- Validate incoming request data.
+- Keep secret credentials in environment variables.
+- Verify Stripe webhook signatures.
+- Check payment ownership before verification.
+- Avoid exposing sensitive user information.
+- Handle errors consistently.
+
+---
+
+## 🚀 Deployment
 
 The backend is deployed on Vercel.
 
+<p align="center">
+
+[![Vercel Deployment](https://img.shields.io/badge/Deployed_on-Vercel-black?style=for-the-badge&logo=vercel&logoColor=white)](https://mentor-server-ten.vercel.app)
+
+</p>
+
 **Production API:** https://mentor-server-ten.vercel.app
 
-### Deployment Checklist
+**Frontend:** https://mentor-teal-nine.vercel.app/
 
-1. Push the latest code to your Git repository.
-2. Configure production environment variables.
-3. Verify the MongoDB connection.
-4. Configure the frontend origin.
-5. Configure Stripe webhook settings.
-6. Deploy the backend.
-7. Test the deployed API endpoints.
-
-## 🛡️ Security Practices
-
-- Keep API secrets inside environment variables.
-- Validate incoming request data.
-- Protect private routes with authentication middleware.
-- Enforce role-based authorization.
-- Verify Stripe webhook signatures.
-- Never trust client-provided payment status.
-- Handle database errors safely.
-- Avoid exposing sensitive information in API responses.
+---
 
 ## 👨‍💻 Developer
 
-**Atik Hassan**
+<p align="center">
+
+**ATIK HASSAN**
 
 Junior Full-Stack Web Developer
 
-- GitHub: [Atik-Hassan-Abddula](https://github.com/Atik-Hassan-Abddula)
-- Portfolio: [atikhasan-portfolio.vercel.app](https://atikhasan-portfolio.vercel.app/)
+</p>
+
+<p align="center">
+
+[GitHub](https://github.com/Atik-Hassan-Abddula) •
+[LinkedIn](https://www.linkedin.com/in/atik-hassan-2932a844b/) •
+[Portfolio](https://atikhasan-portfolio.vercel.app/)
+
+</p>
 
 ---
 
 <p align="center">
-  Built with ❤️ using Node.js, Express.js, TypeScript, and MongoDB.
+
+**Building Reliable APIs. Connecting Better Opportunities.**
+
+Made with ❤️ by Atik Hassan
+
+© 2026 MentorLagbe. All Rights Reserved.
+
 </p>
 
-<p align="center">
-  © 2026 MentorLagbe. All rights reserved.
-</p>
