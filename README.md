@@ -1,18 +1,30 @@
-
-
 # ⚙️ MentorLagbe — Server
 
-\<p align="center">   \<strong>Powering Smarter Connections Between Students and Tutors.\</strong> \</p>
+<p align="center">
+  <strong>Powering Smarter Connections Between Students and Tutors.</strong>
+</p>
 
-\<p align="center">   A REST API backend for the MentorLagbe tuition management platform. \</p>
+<p align="center">
+  A secure and scalable REST API backend for the MentorLagbe tuition management platform.
+</p>
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white](https://img.shields.io/badge/Node.js-339933?style=for-the-badge\&logo=node.js\&logoColor=white)" alt="Node.js" />   \<img src="[https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white](https://img.shields.io/badge/Express.js-000000?style=for-the-badge\&logo=express\&logoColor=white)" alt="Express.js" />   \<img src="[https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge\&logo=typescript\&logoColor=white)" alt="TypeScript" />   \<img src="[https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge\&logo=mongodb\&logoColor=white)" alt="MongoDB" /> \</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express.js" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Status-Active-success?style=flat-square" alt="Project Status" />
+  <img src="https://img.shields.io/badge/Deployment-Vercel-black?style=flat-square&logo=vercel" alt="Vercel" />
+</p>
 
 ---
 
 ## 🌐 Live API
 
-**Backend URL:** [https://mentor-server-ten.vercel.app](https://mentor-server-ten.vercel.app)
+**Production API:** https://mentor-server-ten.vercel.app
 
 ## 📖 About the Project
 
@@ -28,6 +40,7 @@ The backend is developed with TypeScript and Express.js, using MongoDB for data 
 - Student, Tutor, and Admin role management.
 - Tuition creation and management.
 - Student application management.
+- Student review management.
 - Admin operations.
 - Subscription and payment processing.
 - Stripe webhook event handling.
@@ -36,37 +49,37 @@ The backend is developed with TypeScript and Express.js, using MongoDB for data 
 
 ## 🧰 Technology Stack
 
-| Technology        | Purpose                    |
-| ----------------- | -------------------------- |
-| Node.js           | JavaScript runtime         |
-| Express.js        | Backend framework          |
-| TypeScript        | Type safety                |
-| MongoDB           | NoSQL database             |
+| Technology | Purpose |
+|---|---|
+| Node.js | JavaScript runtime |
+| Express.js | Backend framework |
+| TypeScript | Type safety |
+| MongoDB | NoSQL database |
 | Better Auth / JWT | Authentication integration |
-| Stripe            | Payment processing         |
-| ImgBB             | Image hosting integration  |
-| dotenv            | Environment configuration  |
+| Stripe | Payment processing |
+| ImgBB | Image hosting integration |
+| dotenv | Environment configuration |
 
 ## 🗄️ Database Collections
 
 The application uses MongoDB collections to organize platform data.
 
-| Collection     | Responsibility                               |
-| -------------- | -------------------------------------------- |
-| `users`        | User profiles, roles, and subscription plans |
-| `tuitions`     | Tuition posts and related information        |
-| `applications` | Student applications and application status  |
-| `payments`     | Payment and subscription transaction records |
+| Collection | Responsibility |
+|---|---|
+| `users` | User profiles, roles, and subscription plans |
+| `tuitions` | Tuition posts and related information |
+| `applications` | Student applications and application status |
+| `payments` | Payment and subscription transaction records |
 
 ## 🔐 Authentication & Authorization
 
 MentorLagbe supports role-based access for three types of users:
 
-| Role    | Access                                               |
-| ------- | ---------------------------------------------------- |
-| Student | Browse tuition posts and manage applications         |
-| Tutor   | Create tuition posts and manage applicants           |
-| Admin   | Manage users, tuition posts, and platform activities |
+| Role | Access |
+|---|---|
+| Student | Browse tuition posts and manage applications |
+| Tutor | Create tuition posts and manage applicants |
+| Admin | Manage users, tuition posts, and platform activities |
 
 Protected API routes use authentication and authorization middleware to verify access permissions before executing protected operations.
 
@@ -107,7 +120,7 @@ mentorlagbe-server/
 └── README.md
 ```
 
-*This is a conceptual structure. Keep the folder names aligned with the actual backend repository.*
+*This is a conceptual structure. Update it according to the actual backend repository.*
 
 ## 🚀 Getting Started
 
@@ -120,25 +133,25 @@ Install the following:
 - MongoDB
 - Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone YOUR_SERVER_REPOSITORY_URL
 ```
 
-### 2. Navigate to the project
+### 2. Navigate to the Project
 
 ```bash
 cd mentorlagbe-server
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 4. Configure environment variables
+### 4. Configure Environment Variables
 
 Create a `.env` file in the backend project root.
 
@@ -146,18 +159,20 @@ Add the environment variables required by your application.
 
 Typical configuration categories include:
 
-| Configuration             | Purpose                        |
-| ------------------------- | ------------------------------ |
-| MongoDB connection        | Database connectivity          |
-| Client URL                | Frontend origin                |
-| Authentication secrets    | Secure authentication          |
-| Stripe credentials        | Payment processing             |
-| Stripe webhook secret     | Webhook signature verification |
-| Image hosting credentials | Image uploads                  |
+| Configuration | Purpose |
+|---|---|
+| MongoDB connection | Database connectivity |
+| Client URL | Frontend origin |
+| Authentication secrets | Secure authentication |
+| Stripe credentials | Payment processing |
+| Stripe webhook secret | Webhook signature verification |
+| Image hosting credentials | Image uploads |
 
-Use the exact variable names defined in your backend environment configuration. Never publish actual secret values.
+Use the exact variable names defined in your backend environment configuration.
 
-### 5. Start the development server
+**Important:** Never upload `.env` files or expose private API credentials in a public repository.
+
+### 5. Start the Development Server
 
 ```bash
 npm run dev
@@ -193,31 +208,31 @@ The backend exposes REST API endpoints consumed by the frontend.
 
 The API is organized around these main resources:
 
-| Resource       | Responsibility                                     |
-| -------------- | -------------------------------------------------- |
-| Authentication | Registration, login, and session verification      |
-| Users          | User profiles and role management                  |
-| Tuitions       | Tuition creation, retrieval, updates, and deletion |
-| Applications   | Student applications and tutor review              |
-| Payments       | Checkout, verification, and transaction management |
-| Admin          | Platform administration                            |
+| Resource | Responsibility |
+|---|---|
+| Authentication | Registration, login, and session verification |
+| Users | User profiles and role management |
+| Tuitions | Tuition creation, retrieval, updates, and deletion |
+| Applications | Student applications and tutor review |
+| Payments | Checkout, verification, and transaction management |
+| Admin | Platform administration |
 
 For exact endpoint paths, HTTP methods, request bodies, and response formats, refer to the route files in `src/routes/`.
 
 ## 🌍 Deployment
 
-**Production API:** [https://mentor-server-ten.vercel.app](https://mentor-server-ten.vercel.app)
+The backend is deployed on Vercel.
 
-The backend is deployed as a production API service.
+**Production API:** https://mentor-server-ten.vercel.app
 
-Before deployment:
+### Deployment Checklist
 
-1. Install production dependencies.
-2. Configure environment variables.
+1. Push the latest code to your Git repository.
+2. Configure production environment variables.
 3. Verify the MongoDB connection.
 4. Configure the frontend origin.
 5. Configure Stripe webhook settings.
-6. Build and deploy the application.
+6. Deploy the backend.
 7. Test the deployed API endpoints.
 
 ## 🛡️ Security Practices
@@ -242,6 +257,10 @@ Junior Full-Stack Web Developer
 
 ---
 
-\<p align="center">   Built with ❤️ using Node.js, Express.js, TypeScript, and MongoDB. \</p>
+<p align="center">
+  Built with ❤️ using Node.js, Express.js, TypeScript, and MongoDB.
+</p>
 
-\<p align="center">   © 2026 MentorLagbe. All rights reserved. \</p>
+<p align="center">
+  © 2026 MentorLagbe. All rights reserved.
+</p>
