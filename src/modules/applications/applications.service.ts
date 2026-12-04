@@ -16,6 +16,11 @@ interface CreateApplicationInput {
   studentNote?: string;
 }
 
+interface SubmitReviewInput {
+  rating: number;
+  feedback: string;
+}
+
 interface ApplicationAuth {
   userId: string;
   email: string;
@@ -176,6 +181,83 @@ export const applicationsService = {
         404,
         "Application not found or you are not the owner",
         "APPLICATION_NOT_FOUND",
+      );
+    }
+
+    return updated;
+  },
+
+  // Student: Submit a review for an accepted application.
+  async submitReview(
+    id: string,
+    input: SubmitReviewInput,
+    auth: { userId: string },
+  ): Promise<ApplicationDoc> {
+    if (!ObjectId.isValid(id) || !ObjectId.isValid(auth.userId)) {
+      throw new AppError(400, "Invalid ID", "INVALID_ID");
+    }
+
+    const applicationId = new ObjectId(id);
+    const studentId = new ObjectId(auth.userId);
+
+    const review = {
+      rating: input.rating,
+      feedback: input.feedback.trim(),
+      submittedAt: new Date(),
+    };
+
+    const updated = await applicationsCollection().findOneAndUpdate(
+      {
+        _id: applicationId,
+        studentId,
+        status: "accepted",
+        review: { $exists: false },
+      },
+      {
+        $set: {
+          review,
+          updatedAt: new Date(),
+        },
+      },
+      {
+        returnDocument: "after",
+      },
+    );
+
+    if (!updated) {
+      const application = await applicationsCollection().findOne({
+        _id: applicationId,
+        studentId,
+      });
+
+      if (!application) {
+        throw new AppError(
+          404,
+          "Application not found or you are not the owner",
+          "APPLICATION_NOT_FOUND",
+        );
+      }
+
+      if (application.status !== "accepted") {
+        throw new AppError(
+          403,
+          "Only accepted applications can submit reviews",
+          "APPLICATION_NOT_ACCEPTED",
+        );
+      }
+
+      if (application.review) {
+        throw new AppError(
+          409,
+          "You have already reviewed this application",
+          "REVIEW_ALREADY_EXISTS",
+        );
+      }
+
+      throw new AppError(
+        409,
+        "Unable to submit review. Please try again.",
+        "REVIEW_SUBMISSION_FAILED",
       );
     }
 

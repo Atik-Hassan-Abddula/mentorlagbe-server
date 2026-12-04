@@ -11,6 +11,8 @@ import {
   createApplicationSchema,
   deleteApplication,
   listApplications,
+  submitApplicationReview,
+  submitReviewSchema,
   updateApplicationStatus,
   updateApplicationStatusSchema,
 } from "./applications.controller.js";
@@ -31,6 +33,15 @@ router.get(
   "/",
   verifyToken,
   asyncHandler(listApplications),
+);
+
+// Student: Submit a review for an accepted application.
+router.post(
+  "/:id/review",
+  verifyToken,
+  verifyStudent,
+  validateBody(submitReviewSchema),
+  asyncHandler(submitApplicationReview),
 );
 
 // Student: Delete own pending application.

@@ -213,6 +213,64 @@ export const tuitionsService = {
     return tuition;
   },
 
+  // Get public reviews for an approved and active tuition post.
+  async getReviews(tuitionId: string) {
+    if (!ObjectId.isValid(tuitionId)) {
+      throw new AppError(400, "Invalid tuition ID", "INVALID_TUITION_ID");
+    }
+
+    const id = new ObjectId(tuitionId);
+
+    // Ensure the tuition exists and is publicly available.
+    const tuition = await tuitionsCollection().findOne({
+      _id: id,
+      approvalStatus: "approved",
+      isActive: true,
+    });
+
+    if (!tuition) {
+      throw new AppError(404, "Tuition not found", "TUITION_NOT_FOUND");
+    }
+
+    // Only retrieve reviews from accepted applications.
+    const applications = await applicationsCollection()
+      .find({
+        tuitionId: id,
+        status: "accepted",
+        review: { $exists: true },
+      })
+      .sort({ "review.submittedAt": -1 })
+      .toArray();
+
+    // Return only public review information.
+    const reviews = applications.map((application) => ({
+      studentName: application.studentName,
+      rating: application.review!.rating,
+      feedback: application.review!.feedback,
+      submittedAt: application.review!.submittedAt,
+    }));
+
+    const totalReviews = reviews.length;
+
+    const averageRating =
+      totalReviews === 0
+        ? 0
+        : Math.round(
+            (reviews.reduce(
+              (total, review) => total + review.rating,
+              0,
+            ) /
+              totalReviews) *
+              10,
+          ) / 10;
+
+    return {
+      averageRating,
+      totalReviews,
+      reviews,
+    };
+  },
+
   // Update a tutor's own tuition post.
   async update(
     id: string,

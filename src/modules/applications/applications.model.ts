@@ -5,6 +5,12 @@ import { getDb } from "../../config/db.js";
 
 export type ApplicationStatus = "pending" | "accepted" | "rejected";
 
+export interface ApplicationReview {
+  rating: number;
+  feedback: string;
+  submittedAt: Date;
+}
+
 export interface ApplicationDoc {
   _id: ObjectId;
 
@@ -26,8 +32,11 @@ export interface ApplicationDoc {
   preferredSchedule: string;
   studentNote?: string;
 
-  // Application status and timestamps
+  // Application status and review
   status: ApplicationStatus;
+  review?: ApplicationReview;
+
+  // Timestamps
   appliedAt: Date;
   createdAt: Date;
   updatedAt: Date;

@@ -128,6 +128,16 @@ export const getTuition: RequestHandler = async (req, res) => {
   });
 };
 
+// Public: Get reviews for an approved and active tuition post.
+export const getTuitionReviews: RequestHandler = async (req, res) => {
+  const result = await tuitionsService.getReviews(getTuitionId(req.params));
+
+  res.status(200).json({
+    success: true,
+    data: result,
+  });
+};
+
 // Update a tutor's own tuition post.
 export const updateTuition: RequestHandler = async (req, res) => {
   const tuition = await tuitionsService.update(

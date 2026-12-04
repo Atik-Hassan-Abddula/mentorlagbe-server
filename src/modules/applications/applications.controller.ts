@@ -31,6 +31,12 @@ export const updateApplicationStatusSchema = z.object({
   status: z.enum(["accepted", "rejected"]),
 });
 
+// Student: Submit a review for an accepted application.
+export const submitReviewSchema = z.object({
+  rating: z.number().int().min(1).max(5),
+  feedback: z.string().trim().min(5).max(1000),
+});
+
 // Student: Apply for a tuition.
 export const createApplication: RequestHandler = async (req, res) => {
   const application = await applicationsService.create(
@@ -74,6 +80,21 @@ export const updateApplicationStatus: RequestHandler = async (req, res) => {
   res.status(200).json({
     success: true,
     message: `Application ${req.body.status} successfully.`,
+    data: application,
+  });
+};
+
+// Student: Submit a review for an accepted application.
+export const submitApplicationReview: RequestHandler = async (req, res) => {
+  const application = await applicationsService.submitReview(
+    getApplicationId(req.params),
+    req.body,
+    { userId: req.auth!.userId },
+  );
+
+  res.status(201).json({
+    success: true,
+    message: "Review submitted successfully.",
     data: application,
   });
 };

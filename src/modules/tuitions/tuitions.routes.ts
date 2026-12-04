@@ -15,6 +15,7 @@ import {
   createTuitionSchema,
   deleteMyTuition,
   getTuition,
+  getTuitionReviews,
   listMyTuitions,
   listPendingTuitions,
   listTuitions,
@@ -60,6 +61,9 @@ router.post(
   validateBody(createTuitionSchema),
   asyncHandler(createTuition),
 );
+
+// Public: Get reviews for an approved and active tuition post.
+router.get("/:id/reviews", asyncHandler(getTuitionReviews));
 
 // Tutor: Delete own tuition post.
 router.delete(
