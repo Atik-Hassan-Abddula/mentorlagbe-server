@@ -13,6 +13,10 @@ export interface UserDoc {
   name: string;
   email: string;
   image?: string | null;
+
+  // Student saved tuition bookmarks
+  savedTuitionIds?: ObjectId[];
+
   phone?: string;
   bio?: string;
   role: Role;

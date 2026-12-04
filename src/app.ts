@@ -30,15 +30,19 @@ app.use(
   }),
 );
 
-app.use(
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 100,
-    standardHeaders: "draft-7",
-    legacyHeaders: false,
-    message: { error: "RATE_LIMITED" },
-  }),
-);
+// Rate limiting is disabled in development.
+// Production keeps the global limit: 100 requests per 15 minutes.
+if (process.env.NODE_ENV !== "development") {
+  app.use(
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 100,
+      standardHeaders: "draft-7",
+      legacyHeaders: false,
+      message: { error: "RATE_LIMITED" },
+    }),
+  );
+}
 
 // Root API Welcome Route
 app.get("/", (_req, res) => {
